@@ -138,7 +138,7 @@ class TOpArithmetic : TOperator {
    #region Private data ---------------------------------------------
    // Stores the operator's character to precedence mapping
    static Dictionary<char, int> sPriority = new () {
-      ['+'] = 1, ['-'] = 1, ['*'] = 2, ['/'] = 2, ['^'] = 5, ['='] = 0,
+      ['+'] = 1, ['-'] = 1, ['*'] = 2, ['/'] = 2, ['^'] = 4, ['='] = 0,
    };
    #endregion
 }
@@ -189,7 +189,7 @@ class TOpFunction : TOperator {
    public string Func { get; private set; }
 
    /// <summary>Returns the function's precedence</summary>
-   public override int Priority => 4;
+   public override int Priority => 5;
 
    /// <summary>Indicates that the function appears before its argument</summary>
    public override bool IsPrefix => true;
