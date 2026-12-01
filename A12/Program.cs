@@ -13,7 +13,7 @@ class Program {
    public static void Main () {
       try {
          WordBank wordBank = new ();
-         new WordleView (new WordleViewModel (wordBank)).Run ();
+         new WordleView (new WordleVM (wordBank)).Run ();
       } catch (FileNotFoundException ex) {
          Console.WriteLine ($"Required file not found: {ex.FileName}");
       }

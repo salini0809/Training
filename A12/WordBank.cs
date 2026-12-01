@@ -8,7 +8,8 @@
 using static ELetterStatus;
 
 #region class WordBank ----------------------------------------------------------------------------
-/// <summary>Manages puzzle words and valid dictionary words for the Wordle game</summary>
+/// <summary>Loads and manages puzzle words and dictionary entries, selects random secret words,
+/// validates guesses and calculates letter scores.</summary>
 class WordBank {
    #region Constructors ---------------------------------------------
    /// <summary>Loads puzzle words and dictionary words from text files</summary>
