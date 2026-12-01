@@ -12,9 +12,8 @@ class Program {
    /// <summary>Creates a Wordle game instance and starts the game</summary>
    public static void Main () {
       try {
-         WordBank wordBank = new WordBank ();
-         Wordle game = new (wordBank);
-         game.Run ();
+         WordBank wordBank = new ();
+         new WordleView (new WordleViewModel (wordBank)).Run ();
       } catch (FileNotFoundException ex) {
          Console.WriteLine ($"Required file not found: {ex.FileName}");
       }

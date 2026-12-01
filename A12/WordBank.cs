@@ -5,10 +5,12 @@
 // WordBank.cs
 // Handles loading, selection and validation of Wordle words.
 // ------------------------------------------------------------------------------------------------
+using static ELetterStatus;
+
 #region class WordBank ----------------------------------------------------------------------------
 /// <summary>Manages puzzle words and valid dictionary words for the Wordle game</summary>
 class WordBank {
-   #region Constructor ------------------------------------------------
+   #region Constructors ---------------------------------------------
    /// <summary>Loads puzzle words and dictionary words from text files</summary>
    public WordBank () {
       mPuzzleWords.AddRange (
@@ -19,18 +21,40 @@ class WordBank {
    }
    #endregion
 
-   #region Methods ----------------------------------------------------
+   #region Methods --------------------------------------------------
    /// <summary>Returns a randomly selected puzzle word </summary>
    public string GetRandomWord () =>
       mPuzzleWords[Random.Shared.Next (mPuzzleWords.Count)];
 
    /// <summary>Checks whether the given word exists in the dictionary</summary>
    public bool IsValidWord (string word) => mDictionary.Contains (word);
+
+   /// <summary>Compares the guessed word with the answer and determines the status of each letter</summary>
+   public static ELetterStatus[] ScoreGuess (string guess, string answer) {
+      ELetterStatus[] result = new ELetterStatus[WordleView.WORDLENGTH];
+      int[] remaining = new int[WordleView.LETTERS];
+      for (int i = 0; i < WordleView.WORDLENGTH; i++) {
+         result[i] = guess[i] == answer[i] ? CorrectPosition : NotInWord;
+         if (result[i] == NotInWord) remaining[answer[i] - 'A']++;
+      }
+      for (int i = 0; i < WordleView.WORDLENGTH; i++) {
+         if (result[i] == NotInWord && remaining[guess[i] - 'A'] > 0) {
+            result[i] = WrongPosition;
+            remaining[guess[i] - 'A']--;
+         }
+      }
+      return result;
+   }
    #endregion
 
-   #region Private Data -----------------------------------------------
-   List<string> mPuzzleWords = [];       // Possible secret words
-   HashSet<string> mDictionary = [];     // All valid guess words
+   #region Private Data ---------------------------------------------
+   readonly List<string> mPuzzleWords = [];       // Possible secret words
+   readonly HashSet<string> mDictionary = [];     // All valid guess words
    #endregion
 }
+#endregion
+
+#region enum ELetterStatus ------------------------------------------------------------------------
+/// <summary>Represents the evaluation status of each letter in a Wordle guess</summary>
+enum ELetterStatus { Unused, NotInWord, WrongPosition, CorrectPosition }
 #endregion
