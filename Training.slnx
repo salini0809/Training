@@ -9,4 +9,5 @@
   <Project Path="A06/A06.csproj" />
   <Project Path="A10.1/A10.1.csproj" />
   <Project Path="A07/A07.csproj" />
+  <Project Path="A14.1/A14.1.csproj" />
 </Solution>
