@@ -57,5 +57,10 @@ class WordBank {
 
 #region enum ELetterStatus ------------------------------------------------------------------------
 /// <summary>Represents the evaluation status of each letter in a Wordle guess</summary>
-enum ELetterStatus { Unused, NotInWord, WrongPosition, CorrectPosition }
+enum ELetterStatus {
+   Unused = 0,
+   NotInWord = 1,
+   WrongPosition = 2,
+   CorrectPosition = 3
+}
 #endregion

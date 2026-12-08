@@ -43,7 +43,7 @@ class WordleView {
       switch (key.Key) {
          case ConsoleKey.Backspace or ConsoleKey.LeftArrow: mVM.RemoveLetter (); break;
          case ConsoleKey.Enter: mVM.SubmitWord (); break;
-         default: mVM.AddLetter (key.KeyChar); break;
+         case var _ when char.IsAsciiLetter (key.KeyChar): mVM.AddLetter (key.KeyChar); break;
       }
    }
 
@@ -112,7 +112,7 @@ class WordleView {
    #endregion
 
    #region Private Data ---------------------------------------------
-   WordleVM mVM;                                       // Provides the current guesses, letter statuses and game state to the View
+   readonly WordleVM mVM;                                     // Provides the current guesses, letter statuses and game state to the View
    static readonly string sSeparator = new ('\u2500', WIDTH); // Horizontal separator displayed between the game board and keyboard
    const int WIDTH = 25;                                      // Total width of the game display
    const int TOP = 1;                                         // Starting console row of the game DISPLAY
