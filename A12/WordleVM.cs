@@ -3,7 +3,7 @@
 // Copyright (c) TRUMPF Metamation India.
 // ------------------------------------------------------------------------------------------------
 // WordleVM.cs
-// Manages game state, processes guesses and maintains letter scores.
+// Handles player input and provides game data for display
 // ------------------------------------------------------------------------------------------------
 using static EGameState;
 
@@ -12,27 +12,32 @@ using static EGameState;
 class WordleVM {
    #region Constructors ---------------------------------------------
    /// <summary>Initializes the ViewModel with the word bank and selects a random secret word</summary>
-   public WordleVM (WordBank wordBank) {
-      mWordBank = wordBank;
-      Secret = mWordBank.GetRandomWord ();
-   }
+   public WordleVM (WordleGame game) => mGame = game;
    #endregion
 
    #region Properties -----------------------------------------------
-   /// <summary>Gets the list of previously submitted valid guesses</summary>
-   public IReadOnlyList<string> Guesses => mGuesses;
-
    /// <summary>Gets the word currently being typed</summary>
    public string Current { get; private set; } = "";
 
    /// <summary>Gets the current feedback or error message</summary>
    public string Message { get; private set; } = "";
+   /// <summary>Gets the type of the current message</summary>
+   public EMessageKind MessageKind { get; private set; }
 
    /// <summary>Gets the current state of the game</summary>
-   public EGameState State { get; private set; }
+   public EGameState State => mGame.State;
 
-   /// <summary>Gets the randomly selected secret word</summary>
-   public string Secret {  get; private set; }
+   /// <summary>Gets the word length defined by the WordleGame</summary>
+   public int WordLength => WordleGame.WORDLENGTH;
+
+   /// <summary>Gets the maximum number of attempts defined by the WordleGame</summary>
+   public int MaxTries => WordleGame.MAXTRIES;
+
+   /// <summary>Gets the number of letters in the English alphabet defined by the WordleGame</summary>
+   public int Letters => WordleGame.LETTERS;
+
+   /// <summary>Notifies the View when display data changes</summary>
+   public event Action? Changed;
    #endregion
 
    #region Methods --------------------------------------------------
@@ -40,53 +45,62 @@ class WordleVM {
    public void AddLetter (char ch) {
       Message = "";
       ch = char.ToUpperInvariant (ch);
-      if (ch is >= 'A' and <= 'Z' && Current.Length < WordleView.WORDLENGTH) Current += ch;
-
+      if (ch is >= 'A' and <= 'Z' && Current.Length < WordleGame.WORDLENGTH) Current += ch;
+      Changed?.Invoke ();
    }
 
    /// <summary>Removes the last letter from the current guess and clears the feedback message</summary>
    public void RemoveLetter () {
       Message = "";
       if (Current.Length > 0) Current = Current[..^1];
+      Changed?.Invoke ();
    }
 
    /// <summary>Validates the submitted word, calculates letter scores, updates the keyboard status and checks the game result </summary>
    public void SubmitWord () {
       Message = "";
-      if (Current.Length != 5) return;
-      if (!mWordBank.IsValidWord (Current)) {
-         Message = $"{Current} is not a valid word.";
-         return;
+      ESubmitResult result = mGame.Submit (Current);
+      switch (result) {
+         case ESubmitResult.Invalid:
+            Message = $"{Current} is not a valid word.";
+            MessageKind = EMessageKind.Error;
+            break;
+         case ESubmitResult.Accepted:
+            Current = "";
+            if (State == Won) {
+               Message = $"You found the word in {mGame.Guesses.Count} " +
+                  $"{(mGame.Guesses.Count == 1 ? "try" : "tries")}.";
+               MessageKind = EMessageKind.Success;
+            } else if (State == Lost) {
+               Message = $"Sorry - the word was {mGame.Secret}.";
+               MessageKind = EMessageKind.Error;
+            }
+            break;
       }
-      ELetterStatus[] scores = WordBank.ScoreGuess (Current, Secret);
-      mGuesses.Add (Current);
-      mGuessScores.Add (scores);
-      for (int i = 0; i < WordleView.WORDLENGTH; i++) {
-         int k = Current[i] - 'A';
-         if (scores[i] > mKeyStatus[k]) mKeyStatus[k] = scores[i];
-      }
-      if (Current == Secret) State = Won;
-      else if (mGuesses.Count == WordleView.MAXTRIES) State = Lost;
-      Current = "";
+      Changed?.Invoke ();
+   }
+   /// <summary>Gets the character and letter status for the specified game board cell</summary>
+   public (char Character, ELetterStatus Status) Cell (int row, int col) {
+      if (row < mGame.Guesses.Count)
+         return (mGame.Guesses[row][col], mGame.CellStatus (row, col));
+      if (row > mGame.Guesses.Count)
+         return ('\u00B7', ELetterStatus.Unused);
+      if (col < Current.Length)
+         return (Current[col], ELetterStatus.Unused);
+      return (col == Current.Length ? '\u25CC' : '\u00B7', ELetterStatus.Unused);
    }
 
-   /// <summary>Gets the letter status at the specified row and column of the game board</summary>
-   public ELetterStatus CellStatus (int row, int col) => mGuessScores[row][col];
-
    /// <summary>Gets the current status of the specified keyboard letter</summary>
-   public ELetterStatus KeyStatus (char letter) => mKeyStatus[letter - 'A'];
+   public ELetterStatus KeyStatus (char letter) => mGame.KeyStatus (letter);
    #endregion
 
    #region Private Data ---------------------------------------------
-   readonly WordBank mWordBank;                        // Source of puzzle and valid words
-   readonly List<string> mGuesses = [];                // Submitted valid guesses
-   readonly List<ELetterStatus[]> mGuessScores = [];   // Letter colors for submitted guesses
-   readonly ELetterStatus[] mKeyStatus = new ELetterStatus[WordleView.LETTERS];// Best status of each keyboard letter
+   readonly WordleGame mGame; // Provides access to game rules and state
    #endregion
 }
 #endregion
 
-#region enum EGameState ---------------------------------------------
-/// <summary>Represents the current state of the Wordle game</summary>
-enum EGameState { InProgress, Won, Lost }
+#region enum EMessageKind -------------------------------------------------------------------------
+/// <summary>Represents the type of message displayed to the player</summary>
+enum EMessageKind { None, Error, Success }
 #endregion

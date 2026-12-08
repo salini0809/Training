@@ -3,7 +3,7 @@
 // Copyright (c) TRUMPF Metamation India.
 // ------------------------------------------------------------------------------------------------
 // WordleView.cs
-// Handles console input and displays the Wordle game interface.
+// Handles console input and displays the Wordle game interface
 // ------------------------------------------------------------------------------------------------
 using System.Text;
 using static ELetterStatus;
@@ -26,12 +26,12 @@ class WordleView {
       OutputEncoding = Encoding.UTF8;
       CursorVisible = false;
       Clear ();
+      mVM.Changed += DisplayBoard;
       DisplayBoard ();
-      while (mVM.State == InProgress) {
+      while (mVM.State == InProgress)
          HandleKey (ReadKey (true));
-         DisplayBoard ();
-      }
       ReadKey (true);
+      mVM.Changed -= DisplayBoard;
       SetCursorPosition (0, EXITROW);
       CursorVisible = true;
    }
@@ -55,6 +55,13 @@ class WordleView {
       _ => White
    };
 
+   // Gets the console color corresponding to the specified message type
+   ConsoleColor ColorFor (EMessageKind kind) => kind switch {
+      EMessageKind.Success => Green,
+      EMessageKind.Error => Yellow,
+      _ => White
+   };
+
    // Clears the specified console row
    void ClearLine (int row) {
       SetCursorPosition (0, row);
@@ -73,41 +80,28 @@ class WordleView {
    void WriteCentered (int left, int row, string text, ConsoleColor color) =>
        WriteAt (left + Math.Max (0, (WIDTH - text.Length) / 2), row, text, color);
 
-   // Returns the character to display in the specified game board cell
-   string CellText (int row, int col) {
-      if (row < mVM.Guesses.Count) return mVM.Guesses[row][col].ToString ();
-      if (row > mVM.Guesses.Count) return "\u00B7";
-      if (col < mVM.Current.Length) return mVM.Current[col].ToString ();
-      return col == mVM.Current.Length ? "\u25CC" : "\u00B7";
-   }
-
    // Renders the game grid, on-screen keyboard and game messages
    void DisplayBoard () {
       int left = Math.Max (0, (WindowWidth - WIDTH) / 2);
-      for (int r = 0; r < MAXTRIES; r++) {
-         for (int c = 0; c < WORDLENGTH; c++) {
-            string text = CellText (r, c);
-            ConsoleColor color = r < mVM.Guesses.Count ? ColorFor (mVM.CellStatus (r, c)) : White;
-            WriteAt (left + BOARDLEFT + c * BOARDSPACING, TOP + r, text, color);
+      for (int r = 0; r < mVM.MaxTries; r++) {
+         for (int c = 0; c < mVM.WordLength; c++) {
+            var (Character, Status) = mVM.Cell (r, c);
+            WriteAt (left + BOARDLEFT + c * BOARDSPACING, TOP + r, Character.ToString (), ColorFor (Status));
          }
       }
       WriteAt (left, BOARDSEPERATORROW, sSeparator, DarkGray);
-      for (int k = 0; k < LETTERS; k++) {
+      for (int k = 0; k < mVM.Letters; k++) {
          char letter = (char)('A' + k);
          WriteAt (left + (k % KEYSPERROW) * KEYSPACING,
             KEYBOARDTOP + k / KEYSPERROW, letter.ToString (), ColorFor (mVM.KeyStatus (letter)));
       }
       ClearLine (MESSAGEROW);
+      if (!string.IsNullOrEmpty (mVM.Message))
+         WriteCentered (left, MESSAGEROW, mVM.Message, ColorFor (mVM.MessageKind));
       if (mVM.State != InProgress) {
          WriteAt (left, KEYBOARDSEPERATORROW, sSeparator, DarkGray);
-         if (mVM.State == Won)
-            WriteCentered (left, MESSAGEROW, $"You found the word in {mVM.Guesses.Count} " +
-               $"{(mVM.Guesses.Count == 1 ? "try" : "tries")}.", Green);
-         else
-            WriteCentered (left, MESSAGEROW, $"Sorry - the word was {mVM.Secret}.", Yellow);
          WriteCentered (left, PROMPTROW, "Press any key to quit.", White);
-      } else if (!string.IsNullOrEmpty (mVM.Message))
-         WriteCentered (left, MESSAGEROW, mVM.Message, Yellow);
+      }
    }
    #endregion
 
@@ -126,9 +120,6 @@ class WordleView {
    const int MESSAGEROW = TOP + 12;                           // Console row where game messages are displayed
    const int PROMPTROW = TOP + 14;                            // Console row where the user input prompt is displayed
    const int EXITROW = TOP + 16;                              // Console row where the cursor is positioned after the game ends
-   public const int MAXTRIES = 6;                             // Maximum number of valid guesses
-   public const int WORDLENGTH = 5;                           // Number of letters in every word
-   public const int LETTERS = 26;                             // Total number of letters in the English alphabet
    #endregion
 }
 #endregion

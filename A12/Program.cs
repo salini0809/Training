@@ -3,7 +3,7 @@
 // Copyright (c) TRUMPF Metamation India.
 // ------------------------------------------------------------------------------------------------
 // Program.cs
-// Entry point for the wordle game.
+// Initializes and connects the application components to start the Wordle game
 // ------------------------------------------------------------------------------------------------
 #region class Program -----------------------------------------------------------------------------
 /// <summary>Serves as the entry point for the Wordle application</summary>
@@ -13,7 +13,10 @@ class Program {
    public static void Main () {
       try {
          WordBank wordBank = new ();
-         new WordleView (new WordleVM (wordBank)).Run ();
+         WordleGame game = new (wordBank);
+         WordleVM viewModel = new (game);
+         WordleView view = new (viewModel);
+         view.Run ();
       } catch (FileNotFoundException ex) {
          Console.WriteLine ($"Required file not found: {ex.FileName}");
       }
