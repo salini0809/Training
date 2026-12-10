@@ -19,6 +19,8 @@ class Program {
          view.Run ();
       } catch (FileNotFoundException ex) {
          Console.WriteLine ($"Required file not found: {ex.FileName}");
+      } catch (IOException ex) {
+         Console.WriteLine ($"Unable to load word lists:{ex.Message}");
       }
    }
    #endregion

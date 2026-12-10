@@ -11,11 +11,16 @@ using static EGameState;
 #region class WordleGame --------------------------------------------------------------------------
 /// <summary>Manages Wordle game rules, processes guesses, calculates letter scores and tracks game state</summary>
 class WordleGame {
+
+
    #region Constructors ---------------------------------------------
    /// <summary>Initializes a new game and selects a random secret word</summary>
-   public WordleGame (WordBank wordBank) {
+   public WordleGame (WordBank wordBank) : this (wordBank, wordBank.GetRandomWord ()) { }
+
+   /// <summary>Initializes a new game with the given secret word</summary>
+   public WordleGame (WordBank wordBank, string secret) {
       mWordBank = wordBank;
-      Secret = mWordBank.GetRandomWord ();
+      Secret = secret;
    }
    #endregion
 
@@ -27,35 +32,45 @@ class WordleGame {
    public EGameState State { get; private set; }
 
    /// <summary>Gets the randomly selected secret word</summary>
-   public string Secret { get; private set; }
+   public string Secret { get; }
+
+   /// <summary>Number of letters in every word</summary>
+   public static int WordLength { get; } = 5;
+
+   /// <summary>Maximum number of valid guesses</summary>
+   public static int MaxTries { get; } = 6;
+
+   /// <summary>Total number of letters in the English alphabet</summary>
+   public static int Letters { get; } = 26;
    #endregion
 
    #region Methods --------------------------------------------------
    /// <summary>Validates a guess, calculates letter scores and updates the game state</summary>
    public ESubmitResult Submit (string guess) {
-      if (guess.Length != WORDLENGTH) return ESubmitResult.Incomplete;
+      if (State != InProgress) return ESubmitResult.GameOver;
+      if (guess.Length != WordLength) return ESubmitResult.Incomplete;
       if (!mWordBank.IsValidWord (guess)) return ESubmitResult.Invalid;
       ELetterStatus[] scores = ScoreGuess (guess, Secret);
       mGuesses.Add (guess);
       mGuessScores.Add (scores);
-      for (int i = 0; i < WORDLENGTH; i++) {
+      for (int i = 0; i < WordLength; i++) {
          int k = guess[i] - 'A';
          if (scores[i] > mKeyStatus[k]) mKeyStatus[k] = scores[i];
       }
       if (guess == Secret) State = Won;
-      else if (mGuesses.Count == MAXTRIES) State = Lost;
+      else if (mGuesses.Count == MaxTries) State = Lost;
       return ESubmitResult.Accepted;
    }
 
    /// <summary>Compares the guessed word with the answer and determines the status of each letter</summary>
    public static ELetterStatus[] ScoreGuess (string guess, string answer) {
-      ELetterStatus[] result = new ELetterStatus[WORDLENGTH];
-      int[] remaining = new int[LETTERS];
-      for (int i = 0; i < WORDLENGTH; i++) {
+      ELetterStatus[] result = new ELetterStatus[WordLength];
+      int[] remaining = new int[Letters];
+      for (int i = 0; i < WordLength; i++) {
          result[i] = guess[i] == answer[i] ? CorrectPosition : NotInWord;
          if (result[i] == NotInWord) remaining[answer[i] - 'A']++;
       }
-      for (int i = 0; i < WORDLENGTH; i++) {
+      for (int i = 0; i < WordLength; i++) {
          if (result[i] == NotInWord && remaining[guess[i] - 'A'] > 0) {
             result[i] = WrongPosition;
             remaining[guess[i] - 'A']--;
@@ -75,17 +90,14 @@ class WordleGame {
    readonly WordBank mWordBank;                                      // Source of valid words
    readonly List<string> mGuesses = [];                              // Submitted valid guesses
    readonly List<ELetterStatus[]> mGuessScores = [];                 // Letter statuses for submitted guesses
-   readonly ELetterStatus[] mKeyStatus = new ELetterStatus[LETTERS]; // Best status of each keyboard letter
-   public const int WORDLENGTH = 5;                                  // Number of letters in every word
-   public const int MAXTRIES = 6;                                    // Maximum number of valid guesses
-   public const int LETTERS = 26;                                    // Total number of letters in the English alphabet
+   readonly ELetterStatus[] mKeyStatus = new ELetterStatus[Letters]; // Best status of each keyboard letter
    #endregion
 }
 #endregion
 
 #region enum ESubmitResult ------------------------------------------------------------------------
 /// <summary>Represents the result of submitting a guess</summary>
-enum ESubmitResult { Incomplete, Invalid, Accepted }
+enum ESubmitResult { Incomplete, Invalid, Accepted, GameOver }
 #endregion
 
 #region enum EGameState ---------------------------------------------------------------------------

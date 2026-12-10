@@ -59,13 +59,14 @@ class WordleView {
    ConsoleColor ColorFor (EMessageKind kind) => kind switch {
       EMessageKind.Success => Green,
       EMessageKind.Error => Yellow,
+      EMessageKind.Info => Red,
       _ => White
    };
 
    // Clears the specified console row
    void ClearLine (int row) {
       SetCursorPosition (0, row);
-      Write (new string (' ', WindowWidth - 1));
+      Write (new string (' ', Math.Max (0, WindowWidth - 1)));
    }
 
    // Displays colored text at the specified console position
@@ -85,11 +86,11 @@ class WordleView {
       int left = Math.Max (0, (WindowWidth - WIDTH) / 2);
       for (int r = 0; r < mVM.MaxTries; r++) {
          for (int c = 0; c < mVM.WordLength; c++) {
-            var (Character, Status) = mVM.Cell (r, c);
-            WriteAt (left + BOARDLEFT + c * BOARDSPACING, TOP + r, Character.ToString (), ColorFor (Status));
+            (char ch, ELetterStatus status) = mVM.Cell (r, c);
+            WriteAt (left + BOARDLEFT + c * BOARDSPACING, TOP + r, ch.ToString (), ColorFor (status));
          }
       }
-      WriteAt (left, BOARDSEPERATORROW, sSeparator, DarkGray);
+      WriteAt (left, BOARDSEPARATORROW, sSeparator, DarkGray);
       for (int k = 0; k < mVM.Letters; k++) {
          char letter = (char)('A' + k);
          WriteAt (left + (k % KEYSPERROW) * KEYSPACING,
@@ -99,7 +100,7 @@ class WordleView {
       if (!string.IsNullOrEmpty (mVM.Message))
          WriteCentered (left, MESSAGEROW, mVM.Message, ColorFor (mVM.MessageKind));
       if (mVM.State != InProgress) {
-         WriteAt (left, KEYBOARDSEPERATORROW, sSeparator, DarkGray);
+         WriteAt (left, KEYBOARDSEPARATORROW, sSeparator, DarkGray);
          WriteCentered (left, PROMPTROW, "Press any key to quit.", White);
       }
    }
@@ -109,14 +110,14 @@ class WordleView {
    readonly WordleVM mVM;                                     // Provides the current guesses, letter statuses and game state to the View
    static readonly string sSeparator = new ('\u2500', WIDTH); // Horizontal separator displayed between the game board and keyboard
    const int WIDTH = 25;                                      // Total width of the game display
-   const int TOP = 1;                                         // Starting console row of the game DISPLAY
+   const int TOP = 1;                                         // Starting console row of the game display
    const int KEYSPERROW = 7;                                  // Number of keyboard letters displayed in each row
    const int BOARDSPACING = 2;                                // Horizontal spacing between letters on the game board
    const int KEYSPACING = 4;                                  // Horizontal spacing between letters on the keyboard
    const int BOARDLEFT = 8;                                   // Horizontal offset of the game board from the left edge
-   const int BOARDSEPERATORROW = TOP + 6;                     // Console row separating the game board from the keyboard
+   const int BOARDSEPARATORROW = TOP + 6;                     // Console row separating the game board from the keyboard
    const int KEYBOARDTOP = TOP + 7;                           // Starting console row of the on-screen keyboard
-   const int KEYBOARDSEPERATORROW = TOP + 11;                 // Console row separating the keyboard from the game messages
+   const int KEYBOARDSEPARATORROW = TOP + 11;                 // Console row separating the keyboard from the game messages
    const int MESSAGEROW = TOP + 12;                           // Console row where game messages are displayed
    const int PROMPTROW = TOP + 14;                            // Console row where the user input prompt is displayed
    const int EXITROW = TOP + 16;                              // Console row where the cursor is positioned after the game ends
