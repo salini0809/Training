@@ -80,6 +80,7 @@ class DequeTestCases {
       d.EnqueueTail (3);
       d.EnqueueHead (0);
       d.EnqueueTail (4);
+      d.EnqueueHead (-1);
       return d.DequeueHead () == -1 && d.DequeueTail () == 4
           && d.DequeueHead () == 0 && d.DequeueTail () == 3
           && d.DequeueHead () == 1 && d.DequeueTail () == 2
