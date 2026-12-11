@@ -5,33 +5,19 @@
 // Deque.cs
 // Generic double ended queue stored in an array that is used as a circular buffer.
 // ------------------------------------------------------------------------------------------------
+
 #region Class TDeque ------------------------------------------------------------------------------
 /// <summary>Represents a generic double ended queue implemented using a circular buffer</summary>
 class TDeque<T> {
    #region Properties -----------------------------------------------
-   /// <summary>Checks whether the deque is empty</summary>
-   public bool IsEmpty => mCount == 0;
-
    /// <summary>Number of elements currently stored in the deque</summary>
    public int Count => mCount;
+
+   /// <summary>Checks whether the deque is empty</summary>
+   public bool IsEmpty => mCount == 0;
    #endregion
 
    #region Methods --------------------------------------------------
-   /// <summary>Adds an element at the head  of the deque</summary>
-   public void EnqueueHead (T a) {
-      if (mCount == mItems.Length) Grow ();
-      mHead = (mHead - 1 + mItems.Length) % mItems.Length;
-      mItems[mHead] = a;
-      mCount++;
-   }
-
-   /// <summary>Adds an element at the tail of the deque</summary>
-   public void EnqueueTail (T a) {
-      if (mCount == mItems.Length) Grow ();
-      mItems[(mHead + mCount) % mItems.Length] = a;
-      mCount++;
-   }
-
    /// <summary>Removes and returns the element at the head of the deque</summary>
    public T DequeueHead () {
       if (IsEmpty) throw new InvalidOperationException ("Cannot dequeue from an empty deque");
@@ -52,6 +38,21 @@ class TDeque<T> {
       return item;
    }
    #endregion
+
+   /// <summary>Adds an element at the head  of the deque</summary>
+   public void EnqueueHead (T a) {
+      if (mCount == mItems.Length) Grow ();
+      mHead = (mHead - 1 + mItems.Length) % mItems.Length;
+      mItems[mHead] = a;
+      mCount++;
+   }
+
+   /// <summary>Adds an element at the tail of the deque</summary>
+   public void EnqueueTail (T a) {
+      if (mCount == mItems.Length) Grow ();
+      mItems[(mHead + mCount) % mItems.Length] = a;
+      mCount++;
+   }
 
    #region Implementation -------------------------------------------
    // Increases the deque capacity and copies elements in head-to-tail order

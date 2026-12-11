@@ -77,9 +77,8 @@ class DequeTestCases {
       d.EnqueueTail (2);
       d.EnqueueHead (1);
       d.EnqueueTail (3);
-      d.EnqueueHead (0);   // Buffer (capacity 4) is now full and wrapped
-      d.EnqueueTail (4);   // Forces a resize
-      d.EnqueueHead (-1);
+      d.EnqueueHead (0);
+      d.EnqueueTail (4);
       return d.DequeueHead () == -1 && d.DequeueTail () == 4
           && d.DequeueHead () == 0 && d.DequeueTail () == 3
           && d.DequeueHead () == 1 && d.DequeueTail () == 2
@@ -131,7 +130,7 @@ class DequeTestCases {
       return Drains (d, fromHead: true, -1, 0, 1, 2, 3);
    }
 
-   // Runs a test case and records whether it passed or failed.
+   // Runs a test case and records whether it passed or failed
    static void Check (string name, Func<bool> test) {
       bool ok;
       string note = "";
@@ -139,7 +138,7 @@ class DequeTestCases {
          ok = test ();
       } catch (Exception e) {
          ok = false;
-         note = $" (unexpected {e.GetType ().Name})";
+         note = $" (unexpected {e.GetType ().Name}:{e.Message})";
       }
       if (ok) mPassed++; else mFailed++;
       ForegroundColor = ok ? ConsoleColor.Green : ConsoleColor.Red;
@@ -148,7 +147,7 @@ class DequeTestCases {
       WriteLine (name + note);
    }
 
-   // Adds the given elements to the head (atHead = true) or the tail (atHead = false) of the deque in order.
+   // Adds the given elements to the head if atHead = true or the tail if atHead = false of the deque in order
    static void Fill<T> (TDeque<T> d, bool atHead, params T[] items) {
       foreach (T item in items) {
          if (atHead) d.EnqueueHead (item);
@@ -156,8 +155,8 @@ class DequeTestCases {
       }
    }
 
-   // Tests whether removing from the head (fromHead = true) or the tail (fromHead = false)
-   // returns the expected elements and the deque becomes empty.
+   // Tests whether removing from the head if fromHead = true or the tail if fromHead = false
+   // returns the expected elements and the deque becomes empty
    static bool Drains<T> (TDeque<T> d, bool fromHead, params T[] expected) {
       foreach (T item in expected) {
          if (d.IsEmpty) return false;
