@@ -36,22 +36,54 @@ class DequeTestCases {
       return headThrew && tailThrew;
    }
 
-   // Tests a single element added at the tail and removed from the head
-   static bool SingleElementTail () {
+   // Tests whether growth keeps the order when the head had wrapped backwards (EnqueueTail triggers it)
+   static bool GrowAfterWrapHeadTail () {
       var d = new TDeque<int> ();
-      if (!d.IsEmpty) return false;
-      d.EnqueueTail (42);
-      if (d.IsEmpty) return false;
-      return d.DequeueHead () == 42 && d.IsEmpty;
+      Fill (d, atHead: false, 1, 2);
+      d.EnqueueHead (0);
+      d.EnqueueHead (-1);
+      d.EnqueueTail (3);
+      return Drains (d, fromHead: true, -1, 0, 1, 2, 3);
    }
 
-   // Tests a single element added at the head and removed from the tail
-   static bool SingleElementHead () {
+   // Tests whether the deque grows correctly when the buffer has wrapped at the tail
+   static bool GrowAfterWrapTail () {
+      var d = new TDeque<char> ();
+      Fill (d, atHead: false, 'A', 'B', 'C', 'D');
+      d.DequeueHead ();
+      d.DequeueHead ();
+      Fill (d, atHead: false, 'E', 'F', 'G');
+      return Drains (d, fromHead: true, 'C', 'D', 'E', 'F', 'G');
+   }
+
+   // Tests whether the deque grows when it is full and elements are added at the head
+   static bool GrowWhenFullHead () {
       var d = new TDeque<int> ();
-      if (!d.IsEmpty) return false;
-      d.EnqueueHead (42);
-      if (d.IsEmpty) return false;
-      return d.DequeueTail () == 42 && d.IsEmpty;
+      Fill (d, atHead: true, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+      return Drains (d, fromHead: true, 9, 8, 7, 6, 5, 4, 3, 2, 1);
+   }
+
+   // Tests whether the deque grows when it is full and elements are added at the tail
+   static bool GrowWhenFullTail () {
+      var d = new TDeque<int> ();
+      var data = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+      Fill (d, atHead: false, data);
+      return Drains (d, fromHead: true, data);
+   }
+
+   // Tests elements added at both ends (forcing a resize while the buffer is wrapped),
+   // then removed alternately from both ends
+   static bool MixedEnds () {
+      var d = new TDeque<int> ();
+      d.EnqueueTail (2);
+      d.EnqueueHead (1);
+      d.EnqueueTail (3);
+      d.EnqueueHead (0);
+      d.EnqueueTail (4);
+      return d.DequeueHead () == -1 && d.DequeueTail () == 4
+          && d.DequeueHead () == 0 && d.DequeueTail () == 3
+          && d.DequeueHead () == 1 && d.DequeueTail () == 2
+          && d.IsEmpty;
    }
 
    // Tests whether adding at the tail and removing from the head gives FIFO order
@@ -70,19 +102,22 @@ class DequeTestCases {
       return Drains (d, fromHead: false, data);
    }
 
-   // Tests elements added at both ends (forcing a resize while the buffer is wrapped),
-   // then removed alternately from both ends
-   static bool MixedEnds () {
+   // Tests a single element added at the head and removed from the tail
+   static bool SingleElementHead () {
       var d = new TDeque<int> ();
-      d.EnqueueTail (2);
-      d.EnqueueHead (1);
-      d.EnqueueTail (3);
-      d.EnqueueHead (0);
-      d.EnqueueTail (4);
-      return d.DequeueHead () == -1 && d.DequeueTail () == 4
-          && d.DequeueHead () == 0 && d.DequeueTail () == 3
-          && d.DequeueHead () == 1 && d.DequeueTail () == 2
-          && d.IsEmpty;
+      if (!d.IsEmpty) return false;
+      d.EnqueueHead (42);
+      if (d.IsEmpty) return false;
+      return d.DequeueTail () == 42 && d.IsEmpty;
+   }
+
+   // Tests a single element added at the tail and removed from the head
+   static bool SingleElementTail () {
+      var d = new TDeque<int> ();
+      if (!d.IsEmpty) return false;
+      d.EnqueueTail (42);
+      if (d.IsEmpty) return false;
+      return d.DequeueHead () == 42 && d.IsEmpty;
    }
 
    // Tests whether the deque reuses freed array slots at the front when adding at the tail
@@ -93,41 +128,6 @@ class DequeTestCases {
       d.DequeueHead ();
       Fill (d, atHead: false, 5, 6);
       return Drains (d, fromHead: true, 3, 4, 5, 6);
-   }
-
-   // Tests whether the deque grows when it is full and elements are added at the tail
-   static bool GrowWhenFullTail () {
-      var d = new TDeque<int> ();
-      var data = new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 };
-      Fill (d, atHead: false, data);
-      return Drains (d, fromHead: true, data);
-   }
-
-   // Tests whether the deque grows when it is full and elements are added at the head
-   static bool GrowWhenFullHead () {
-      var d = new TDeque<int> ();
-      Fill (d, atHead: true, 1, 2, 3, 4, 5, 6, 7, 8, 9);
-      return Drains (d, fromHead: true, 9, 8, 7, 6, 5, 4, 3, 2, 1);
-   }
-
-   // Tests whether the deque grows correctly when the buffer has wrapped at the tail
-   static bool GrowAfterWrapTail () {
-      var d = new TDeque<char> ();
-      Fill (d, atHead: false, 'A', 'B', 'C', 'D');
-      d.DequeueHead ();
-      d.DequeueHead ();
-      Fill (d, atHead: false, 'E', 'F', 'G');
-      return Drains (d, fromHead: true, 'C', 'D', 'E', 'F', 'G');
-   }
-
-   // Tests whether growth keeps the order when the head had wrapped backwards (EnqueueTail triggers it)
-   static bool GrowAfterWrapHeadTail () {
-      var d = new TDeque<int> ();
-      Fill (d, atHead: false, 1, 2);
-      d.EnqueueHead (0);
-      d.EnqueueHead (-1);
-      d.EnqueueTail (3);
-      return Drains (d, fromHead: true, -1, 0, 1, 2, 3);
    }
 
    // Runs a test case and records whether it passed or failed
@@ -147,14 +147,6 @@ class DequeTestCases {
       WriteLine (name + note);
    }
 
-   // Adds the given elements to the head if atHead = true or the tail if atHead = false of the deque in order
-   static void Fill<T> (TDeque<T> d, bool atHead, params T[] items) {
-      foreach (T item in items) {
-         if (atHead) d.EnqueueHead (item);
-         else d.EnqueueTail (item);
-      }
-   }
-
    // Tests whether removing from the head if fromHead = true or the tail if fromHead = false
    // returns the expected elements and the deque becomes empty
    static bool Drains<T> (TDeque<T> d, bool fromHead, params T[] expected) {
@@ -164,6 +156,14 @@ class DequeTestCases {
          if (!EqualityComparer<T>.Default.Equals (actual, item)) return false;
       }
       return d.IsEmpty;
+   }
+
+   // Adds the given elements to the head if atHead = true or the tail if atHead = false of the deque in order
+   static void Fill<T> (TDeque<T> d, bool atHead, params T[] items) {
+      foreach (T item in items) {
+         if (atHead) d.EnqueueHead (item);
+         else d.EnqueueTail (item);
+      }
    }
    #endregion
 
