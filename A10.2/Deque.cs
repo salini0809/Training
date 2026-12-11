@@ -37,7 +37,6 @@ class TDeque<T> {
       mCount--;
       return item;
    }
-   #endregion
 
    /// <summary>Adds an element at the head  of the deque</summary>
    public void EnqueueHead (T a) {
@@ -53,6 +52,7 @@ class TDeque<T> {
       mItems[(mHead + mCount) % mItems.Length] = a;
       mCount++;
    }
+   #endregion
 
    #region Implementation -------------------------------------------
    // Increases the deque capacity and copies elements in head-to-tail order
