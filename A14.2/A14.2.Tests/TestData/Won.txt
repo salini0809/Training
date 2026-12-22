@@ -1,0 +1,14 @@
+(S)(P)[E][A][R]
+{C}{R}{A}{N}{E}
+ .  .  .  .  .
+ .  .  .  .  .
+ .  .  .  .  .
+ .  .  .  .  .
+
+{A} B {C} D {E} F  G
+ H  I  J  K  L  M {N}
+ O (P) Q {R}(S) T  U
+ V  W  X  Y  Z
+
+You found the word in 2 tries.
+Press any key to quit.
