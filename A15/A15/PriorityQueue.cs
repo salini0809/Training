@@ -27,11 +27,22 @@ public class PriorityQueue<T> where T : IComparable<T> {
    public T Dequeue () {
       if (IsEmpty) throw new InvalidOperationException ("The priority queue is empty.");
       T top = mItems[0];
-      T last = mItems[^1];
+      T item = mItems[^1];
       mItems.RemoveAt (mItems.Count - 1);
       if (!IsEmpty) {
-         mItems[0] = last;
-         SiftDown (0);
+         int index = 0;
+         int count = mItems.Count;
+         int child = 2 * index + 1;
+         bool settled = false;
+         while (!settled && child < count) {
+            if (child + 1 < count && mItems[child + 1].CompareTo (mItems[child]) < 0) child++;
+            if (mItems[child].CompareTo (item) < 0) {
+               mItems[index] = mItems[child];
+               index = child;
+               child = 2 * index + 1;
+            } else settled = true;
+         }
+         mItems[index] = item;
       }
       return top;
    }
@@ -39,36 +50,13 @@ public class PriorityQueue<T> where T : IComparable<T> {
    /// <summary>Adds a value to the queue</summary>
    public void Enqueue (T value) {
       mItems.Add (value);
-      SiftUp (mItems.Count - 1);
-   }
-   #endregion
-
-   #region Implementation -------------------------------------------
-   // Moves an element up to restore the heap property
-   void SiftUp (int index) {
-      T item = mItems[index];
+      T item = value;
+      int index = mItems.Count - 1;
       int parent = (index - 1) / 2;
       while (index > 0 && mItems[parent].CompareTo (item) > 0) {
          mItems[index] = mItems[parent];
          index = parent;
          parent = (index - 1) / 2;
-      }
-      mItems[index] = item;
-   }
-
-   // Moves an element down to restore the heap property
-   void SiftDown (int index) {
-      T item = mItems[index];
-      int count = mItems.Count;
-      int child = 2 * index + 1;
-      bool settled = false;
-      while (!settled && child < count) {
-         if (child + 1 < count && mItems[child + 1].CompareTo (mItems[child]) < 0) child++;
-         if (mItems[child].CompareTo (item) < 0) {
-            mItems[index] = mItems[child];
-            index = child;
-            child = 2 * index + 1;
-         } else settled = true;
       }
       mItems[index] = item;
    }
